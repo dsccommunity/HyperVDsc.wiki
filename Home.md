@@ -1,6 +1,6 @@
 # Welcome to the xHyper-V wiki
 
-<sup>*xHyper-V v3.18.0-preview0002*</sup>
+<sup>*xHyper-V v3.18.0*</sup>
 
 Here you will find all the information you need to make use of the xHyper-V
 DSC resources in the latest release. This includes details of the resources
