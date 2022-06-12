@@ -4,10 +4,10 @@
 
 | Parameter | Attribute | DataType | Description | Allowed Values |
 | --- | --- | --- | --- | --- |
-| **VMName** | Key | String | Specifies the name of the virtual machine whose SCSI controller status is to be controlled | |
-| **ControllerNumber** | Key | UInt32 | Specifies the number of the SCSI controller whose status is to be controlled. If not specified, it defaults to 0. | `0`, `1`, `2`, `3` |
-| **Ensure** | Write | String | Specifies if the SCSI controller should exist or not. If not specified, it defaults to Present. | `Present`, `Absent` |
-| **RestartIfNeeded** | Write | Boolean | Specifies if the VM should be restarted if needed for property changes. If not specified, it defaults to False. | |
+| **VMName** | Key | String | Specifies the name of the virtual machine whose SCSI controller is to be manipulated. | |
+| **ControllerNumber** | Key | UInt32 | Specifies the number of the SCSI controller to be set. If not specified, it defaults to 0. | `0`, `1`, `2`, `3` |
+| **Ensure** | Write | String | Specifies if the SCSI controller should exist or not. If not specified, it defaults to `Present`. | `Present`, `Absent` |
+| **RestartIfNeeded** | Write | Boolean | If set to `$true` then shutdowns and restarts are allowed for the VM when needed for property changes. If not specified, it defaults to `$false`. | |
 
 ## Description
 

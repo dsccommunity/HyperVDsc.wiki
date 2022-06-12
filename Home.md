@@ -1,6 +1,6 @@
 # Welcome to the HyperVDsc wiki
 
-<sup>*HyperVDsc v4.0.0-preview0002*</sup>
+<sup>*HyperVDsc v4.0.0-preview0003*</sup>
 
 Here you will find all the information you need to make use of the HyperVDsc
 DSC resources in the latest release. This includes details of the resources

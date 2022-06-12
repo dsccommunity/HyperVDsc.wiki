@@ -8,7 +8,7 @@
 | **ControllerNumber** | Key | UInt32 | Specifies the number of the controller to which the DVD drive is to be added. | |
 | **ControllerLocation** | Key | UInt32 | Specifies the number of the location on the controller at which the DVD drive is to be added. | |
 | **Path** | Write | String | Specifies the full path to the virtual hard disk file or physical hard disk volume for the added DVD drive. | |
-| **Ensure** | Write | String | Specifies if the DVD Drive should exist or not. | `Present`, `Absent` |
+| **Ensure** | Write | String | Specifies if the DVD Drive should exist or not. The default value is `Present`. | `Present`, `Absent` |
 
 ## Description
 
