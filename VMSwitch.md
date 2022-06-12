@@ -24,4 +24,199 @@ Manages virtual switches in a Hyper-V host.
 * The Hyper-V Role has to be installed on the machine.
 * The Hyper-V PowerShell module has to be installed on the machine.
 
+## Examples
+
+### Example 1
+
+Creates a switch of the type External.
+
+```powershell
+configuration Example
+{
+    param
+    (
+        [System.String[]]
+        $NodeName = 'localhost',
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $SwitchName,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $NetAdapterName
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    Node $NodeName
+    {
+        # Install HyperV feature, if not installed - Server SKU only
+        WindowsFeature HyperV
+        {
+            Ensure = 'Present'
+            Name   = 'Hyper-V'
+        }
+
+        # Ensures a VM with default settings
+        VMSwitch ExternalSwitch
+        {
+            Ensure         = 'Present'
+            Name           = $SwitchName
+            Type           = 'External'
+            NetAdapterName = $NetAdapterName
+            DependsOn      = '[WindowsFeature]HyperV'
+        }
+    }
+}
+```
+
+### Example 2
+
+Creates a switch that is of type External and using load balancing.
+
+```powershell
+Configuration Example
+{
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $NodeName = 'localhost',
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $SwitchName,
+
+        [Parameter(Mandatory = $true)]
+        [System.String[]]
+        $NetAdapterNames
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    Node $NodeName
+    {
+        # Install HyperV feature, if not installed - Server SKU only
+        WindowsFeature HyperV
+        {
+            Ensure = 'Present'
+            Name   = 'Hyper-V'
+        }
+
+        WindowsFeature HyperVTools
+        {
+            Ensure    = 'Present'
+            Name      = 'RSAT-Hyper-V-Tools'
+            DependsOn = '[WindowsFeature]HyperV'
+        }
+
+        # Ensures a VM with Load Balancing Algorithm 'Hyper-V Port"
+        VMSwitch ExternalSwitch
+        {
+            Ensure                  = 'Present'
+            Name                    = $SwitchName
+            Type                    = 'External'
+            NetAdapterName          = $NetAdapterNames
+            EnableEmbeddedTeaming   = $true
+            LoadBalancingAlgorithm  = 'HyperVPort'
+            DependsOn               = '[WindowsFeature]HyperVTools'
+        }
+    }
+}
+```
+
+### Example 3
+
+Creates a switch of the type External and uses embedded teaming.
+
+```powershell
+Configuration Example
+{
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $NodeName = 'localhost',
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $SwitchName,
+
+        [Parameter(Mandatory = $true)]
+        [System.String[]]
+        $NetAdapterNames
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    Node $NodeName
+    {
+        # Install HyperV feature, if not installed - Server SKU only
+        WindowsFeature HyperV
+        {
+            Ensure = 'Present'
+            Name   = 'Hyper-V'
+        }
+
+        WindowsFeature HyperVTools
+        {
+            Ensure    = 'Present'
+            Name      = 'RSAT-Hyper-V-Tools'
+            DependsOn = '[WindowsFeature]HyperV'
+        }
+
+        # Ensures a VM with default settings
+        VMSwitch ExternalSwitch
+        {
+            Ensure                = 'Present'
+            Name                  = $SwitchName
+            Type                  = 'External'
+            NetAdapterName        = $NetAdapterNames
+            EnableEmbeddedTeaming = $true
+            DependsOn             = '[WindowsFeature]HyperVTools'
+        }
+    }
+}
+```
+
+### Example 4
+
+Creates a switch of the type Internal.
+
+```powershell
+configuration Example
+{
+    param
+    (
+        [System.String[]]
+        $NodeName = 'localhost',
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $SwitchName
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    Node $NodeName
+    {
+        # Install HyperV feature, if not installed - Server SKU only
+        WindowsFeature HyperV
+        {
+            Ensure = 'Present'
+            Name   = 'Hyper-V'
+        }
+
+        # Ensures a VM with default settings
+        VMSwitch InternalSwitch
+        {
+            Ensure         = 'Present'
+            Name           = $SwitchName
+            Type           = 'Internal'
+            DependsOn      = '[WindowsFeature]HyperV'
+        }
+    }
+}
+```
 

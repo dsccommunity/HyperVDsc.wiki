@@ -31,4 +31,32 @@ Manages Hyper-V host settings.
 * The Hyper-V Role has to be installed on the machine.
 * The Hyper-V PowerShell module has to be installed on the machine.
 
+## Examples
+
+### Example 1
+
+Set paths för the Hyper-V host.
+
+```powershell
+Configuration Example
+{
+    param
+    (
+        [Parameter()]
+        $VirtualHardDiskPath = 'C:\VMDisks',
+
+        [Parameter()]
+        $VirtualMachinePath = 'C:\VMs'
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    VMHost HyperVHostPaths
+    {
+        IsSingleInstance    = 'Yes'
+        VirtualHardDiskPath = $VirtualHardDiskPath
+        VirtualMachinePath  = $VirtualMachinePath
+    }
+}
+```
 

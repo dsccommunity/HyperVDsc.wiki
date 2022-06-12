@@ -35,4 +35,169 @@ management OS.
 * The Hyper-V Role has to be installed on the machine.
 * The Hyper-V PowerShell module has to be installed on the machine.
 
+## Examples
+
+### Example 1
+
+Description not yet written.
+
+```powershell
+Configuration Example
+{
+    Import-DscResource -ModuleName 'HyperVDsc' -Name VMNetworkAdapter
+    Import-DscResource -ModuleName PSDesiredStateConfiguration
+
+    VMNetworkAdapter HostOSAdapter {
+        Id = 'Management-NIC'
+        Name = 'Management-NIC'
+        SwitchName = 'SETSwitch'
+        VMName = 'ManagementOS'
+        Ensure = 'Present'
+    }
+}
+```
+
+### Example 2
+
+Description not yet written.
+
+```powershell
+Configuration Example
+{
+    Import-DscResource -ModuleName 'HyperVDsc' -Name VMNetworkAdapter
+    Import-DscResource -ModuleName PSDesiredStateConfiguration
+
+    VMNetworkAdapter ManagementAdapter {
+        Id = 'Management-NIC'
+        Name = 'Management-NIC'
+        SwitchName = 'SETSwitch'
+        VMName = 'ManagementOS'
+        Ensure = 'Present'
+    }
+
+    VMNetworkAdapter ClusterAdapter {
+        Id = 'Cluster-NIC'
+        Name = 'Cluster-NIC'
+        SwitchName = 'SETSwitch'
+        VMName = 'ManagementOS'
+        Ensure = 'Present'
+    }
+}
+```
+
+### Example 3
+
+Add three network adapters to the same switch.
+
+```powershell
+Configuration Example
+{
+    Import-DscResource -ModuleName 'HyperVDsc' -Name VMNetworkAdapter
+    Import-DscResource -ModuleName PSDesiredStateConfiguration
+
+    VMNetworkAdapter MyVM01NIC {
+        Id = 'MyVM01-NIC'
+        Name = 'MyVM01-NIC'
+        SwitchName = 'SETSwitch'
+        VMName = 'MyVM01'
+        Ensure = 'Present'
+    }
+
+    VMNetworkAdapter MyVM02NIC {
+        Id = 'MyVM02-NIC'
+        Name = 'NetAdapter'
+        SwitchName = 'SETSwitch'
+        VMName = 'MyVM02'
+        Ensure = 'Present'
+    }
+
+    VMNetworkAdapter MyVM03NIC {
+        Id = 'MyVM03-NIC'
+        Name = 'NetAdapter'
+        SwitchName = 'SETSwitch'
+        VMName = 'MyVM03'
+        Ensure = 'Present'
+    }
+}
+```
+
+### Example 4
+
+Description not yet written.
+
+```powershell
+Configuration Example
+{
+    Import-DscResource -ModuleName 'HyperVDsc' -Name VMNetworkAdapter
+    Import-DscResource -ModuleName PSDesiredStateConfiguration
+
+    VMNetworkAdapter MyVM01NIC {
+        Id = 'MyVM01-NIC'
+        Name = 'MyVM01-NIC'
+        SwitchName = 'SETSwitch'
+        MacAddress = '001523be0c00'
+        VMName = 'MyVM01'
+        Ensure = 'Present'
+    }
+
+    VMNetworkAdapter MyVM02NIC {
+        Id = 'MyVM02-NIC'
+        Name = 'MyVM02-NIC'
+        SwitchName = 'SETSwitch'
+        MacAddress = '001523be0c00'
+        VMName = 'MyVM02'
+        Ensure = 'Present'
+    }
+}
+```
+
+### Example 5
+
+Add a network adapter that is using static IP address.
+
+```powershell
+Configuration Example
+{
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    VMNetworkAdapter MyVM01NIC
+    {
+        Ensure = 'Present'
+        Id = 'MyVM01-NIC'
+        Name = 'MyVM01-NIC'
+        SwitchName = 'SETSwitch'
+        MacAddress = '001523be0c00'
+        VMName = 'MyVM01'
+        NetworkSetting = NetworkSettings
+        {
+            IpAddress = '192.168.0.100'
+            Subnet = '255.255.255.255'
+            DefaultGateway = '192.168.0.1'
+            DnsServer = '192.168.0.1'
+        }
+    }
+}
+```
+
+### Example 6
+
+Add a network adapter that is using a VLAN tag.
+
+```powershell
+Configuration Example
+{
+    Import-DscResource -ModuleName 'HyperVDsc' -Name VMNetworkAdapter
+    Import-DscResource -ModuleName PSDesiredStateConfiguration
+
+    VMNetworkAdapter MyVM01NIC {
+        Id = 'MyVM01-NIC'
+        Name = 'MyVM01-NIC'
+        SwitchName = 'SETSwitch'
+        MacAddress = '001523be0c00'
+        VMName = 'MyVM01'
+        VlanId = '1'
+        Ensure = 'Present'
+    }
+}
+```
 

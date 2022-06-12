@@ -46,4 +46,435 @@ The following properties **cannot** be changed after VM creation:
 * The Hyper-V Role has to be installed on the machine.
 * The Hyper-V PowerShell module has to be installed on the machine.
 
+## Examples
+
+### Example 1
+
+Create a new VM.
+
+```powershell
+configuration Example
+{
+    param
+    (
+        [System.String[]]
+        $NodeName = 'localhost',
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $VMName,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $VhdPath
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    Node $NodeName
+    {
+        # Install HyperV feature, if not installed - Server SKU only
+        WindowsFeature HyperV
+        {
+            Ensure = 'Present'
+            Name   = 'Hyper-V'
+        }
+
+        # Ensures a VM with default settings
+        VMHyperV NewVM
+        {
+            Ensure    = 'Present'
+            Name      = $VMName
+            VhdPath   = $VhdPath
+            Generation = 2
+            DependsOn = '[WindowsFeature]HyperV'
+        }
+    }
+}
+```
+
+### Example 2
+
+Create a VM with DVD drive attached to it.
+
+```powershell
+configuration Example
+{
+    param
+    (
+        [System.String[]]
+        $NodeName = 'localhost',
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $VMName,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $VhdPath,
+
+        [System.String]
+        $ISOPath
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    Node $NodeName
+    {
+        # Install HyperV feature, if not installed - Server SKU only
+        WindowsFeature HyperV
+        {
+            Ensure = 'Present'
+            Name   = 'Hyper-V'
+        }
+
+        # Ensures a VM with default settings
+        VMHyperV NewVM
+        {
+            Ensure    = 'Present'
+            Name      = $VMName
+            VhdPath   = $VhdPath
+            Generation = $VhdPath.Split('.')[-1]
+            DependsOn = '[WindowsFeature]HyperV'
+        }
+
+        # Adds DVD Drive with ISO
+        VMDvdDrive NewVMDvdDriveISO
+        {
+            Ensure             = 'Present'
+            VMName               = $VMName
+            ControllerNumber   = 0
+            ControllerLocation = 0
+            Path               = $ISOPath
+            DependsOn          = '[VMHyperV]NewVM'
+        }
+    }
+}
+```
+
+### Example 3
+
+Create a VM with nested virtualization.
+
+```powershell
+configuration Example
+{
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $NodeName = 'localhost',
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $VMName,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $VhdPath,
+
+        [Parameter(Mandatory = $true)]
+        [System.UInt64]
+        $Memory
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    Node $NodeName
+    {
+        # Install HyperV feature, if not installed - Server SKU only
+        WindowsFeature HyperV
+        {
+            Ensure = 'Present'
+            Name   = 'Hyper-V'
+        }
+
+        # Ensures a VM with default settings
+        VMHyperV NewVM
+        {
+            Ensure        = 'Present'
+            Name          = $VMName
+            VhdPath       = $VhdPath
+            Generation    = 2
+            StartupMemory = $Memory
+            MinimumMemory = $Memory
+            MaximumMemory = $Memory
+            DependsOn     = '[WindowsFeature]HyperV'
+        }
+
+        # Set the VM options
+        VMProcessor NestedVirtualization
+        {
+            VMName                         = $VMName
+            ExposeVirtualizationExtensions = $true
+            DependsOn                      = '[VMHyperV]NewVM'
+        }
+    }
+}
+```
+
+### Example 4
+
+Complete example.
+
+```powershell
+configuration Example
+{
+    param
+    (
+        [System.String[]]
+        $NodeName = 'localhost',
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $VMName,
+
+        [Parameter(Mandatory = $true)]
+        [System.UInt64]
+        $VhdSizeBytes,
+
+        [Parameter(Mandatory = $true)]
+        [System.UInt64]
+        $StartupMemory,
+
+        [Parameter(Mandatory = $true)]
+        [System.UInt64]
+        $MinimumMemory,
+
+        [Parameter(Mandatory = $true)]
+        [System.UInt64]
+        $MaximumMemory,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $SwitchName,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $Path,
+
+        [Parameter(Mandatory = $true)]
+        [System.UInt32]
+        $ProcessorCount,
+
+        [ValidateSet('Off','Paused','Running')]
+        [System.String]
+        $State = 'Off',
+
+        [Switch]
+        $WaitForIP,
+
+        [System.Boolean]
+        $AutomaticCheckpointsEnabled
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    Node $NodeName
+    {
+        # Logic to handle both Client and Server OS
+        # Configuration needs to be compiled on target server
+        $Operatingsystem = Get-CimInstance -ClassName Win32_OperatingSystem
+        if ($Operatingsystem.ProductType -eq 1)
+        {
+            # Client OS, install Hyper-V as OptionalFeature
+            $HyperVDependency = '[WindowsOptionalFeature]HyperV'
+            WindowsOptionalFeature HyperV
+            {
+                Ensure = 'Enable'
+                Name = 'Microsoft-Hyper-V-All'
+            }
+        }
+        else {
+            # Server OS, install HyperV as WindowsFeature
+            $HyperVDependency = '[WindowsFeature]HyperV','[WindowsFeature]HyperVPowerShell'
+        WindowsFeature HyperV
+        {
+            Ensure = 'Present'
+            Name   = 'Hyper-V'
+        }
+            WindowsFeature HyperVPowerShell
+            {
+                Ensure = 'Present'
+                Name   = 'Hyper-V-PowerShell'
+            }
+        }
+
+        # Create new VHD
+        Vhd NewVhd
+        {
+            Ensure           = 'Present'
+            Name             = "$VMName-OSDisk.vhdx"
+            Path             = $Path
+            Generation       = 'vhdx'
+            MaximumSizeBytes = $VhdSizeBytes
+            DependsOn        = $HyperVDependency
+        }
+
+        # Ensures a VM with all the properties
+        VMHyperV NewVM
+        {
+            Ensure          = 'Present'
+            Name            = $VMName
+            VhdPath         = (Join-Path -Path $Path -ChildPath "$VMName-OSDisk.vhdx")
+            SwitchName      = $SwitchName
+            State           = $State
+            Path            = $Path
+            Generation      = 2
+            StartupMemory   = $StartupMemory
+            MinimumMemory   = $MinimumMemory
+            MaximumMemory   = $MaximumMemory
+            ProcessorCount  = $ProcessorCount
+            MACAddress      = $MACAddress
+            RestartIfNeeded = $true
+            WaitForIP       = $WaitForIP
+            AutomaticCheckpointsEnabled = $AutomaticCheckpointsEnabled
+            DependsOn       = '[Vhd]NewVhd'
+        }
+    }
+}
+```
+
+### Example 5
+
+VM using dynamic memory.
+
+```powershell
+configuration Example
+{
+    param
+    (
+        [System.String[]]
+        $NodeName = 'localhost',
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $VMName,
+
+        [Parameter(Mandatory = $true)]
+        [System.String]
+        $VhdPath,
+
+        [Parameter(Mandatory = $true)]
+        [System.UInt64]
+        $StartupMemory,
+
+        [Parameter(Mandatory = $true)]
+        [System.UInt64]
+        $MinimumMemory,
+
+        [Parameter(Mandatory = $true)]
+        [System.UInt64]
+        $MaximumMemory
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    Node $NodeName
+    {
+        # Install HyperV feature, if not installed - Server SKU only
+        WindowsFeature HyperV
+        {
+            Ensure = 'Present'
+            Name   = 'Hyper-V'
+        }
+
+        # Ensures a VM with dynamic memory
+        VMHyperV NewVM
+        {
+            Ensure        = 'Present'
+            Name          = $VMName
+            VhdPath       = $VhdPath
+            Generation    = 2
+            StartupMemory = $StartupMemory
+            MinimumMemory = $MinimumMemory
+            MaximumMemory = $MaximumMemory
+            DependsOn     = '[WindowsFeature]HyperV'
+        }
+    }
+}
+```
+
+### Example 6
+
+Description not yet written.
+
+```powershell
+Configuration Example
+{
+    param
+    (
+        [Parameter()]
+        [System.String[]]
+        $NodeName = 'localhost',
+
+        [Parameter()]
+        [System.String]
+        $VMName = 'TestVM',
+
+        [Parameter()]
+        [System.String]
+        $VhdPath = 'C:\temp\disk.vhdx',
+
+        [Parameter()]
+        [System.String[]]
+        $SwitchName = @('MySwitch'),
+
+        [Parameter()]
+        [System.String[]]
+        $MACAddress = '0000000'
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    Node $NodeName
+    {
+        # Install HyperV features, if not installed - Server SKU only
+        WindowsFeature HyperV
+        {
+            Ensure = 'Present'
+            Name   = 'Hyper-V'
+        }
+
+        WindowsFeature HyperVPowerShell
+        {
+            Ensure = 'Present'
+            Name   = 'Hyper-V-PowerShell'
+        }
+
+        # Dynamically build the 'DependsOn' array for the 'VMHyperV' feature
+        # based on the number of virtual switches specified
+        $VMHyperVDependsOn = @('[WindowsFeature]HyperV','[WindowsFeature]HyperVPowerShell')
+
+        # Create each virtual switch
+        foreach ($vmSwitch in $SwitchName)
+        {
+            # Remove spaces and hyphens from the identifier
+            $vmSwitchName = $vmSwitch -replace ' ','' -replace '-',''
+            # Add the virtual switch dependency
+            $VMHyperVDependsOn += "[VMSwitch]$vmSwitchName"
+
+            VMSwitch $vmSwitchName
+            {
+                Ensure         = 'Present'
+                Name           = $vmSwitch
+                Type           = 'Internal'
+                DependsOn      = '[WindowsFeature]HyperV','[WindowsFeature]HyperVPowerShell'
+            }
+        }
+
+        # Ensures a VM with all the properties
+        VMHyperV $VMName
+        {
+            Ensure     = 'Present'
+            Name       = $VMName
+            VhdPath    = $VhdPath
+            SwitchName = $SwitchName
+            MACAddress = $MACAddress
+            # Use the dynamically created dependency list/array
+            DependsOn  = $VMHyperVDependsOn
+        }
+    }
+}
+```
 

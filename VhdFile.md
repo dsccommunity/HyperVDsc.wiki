@@ -39,4 +39,105 @@ into a VM.
 * The Hyper-V Role has to be installed on the machine.
 * The Hyper-V PowerShell module has to be installed on the machine.
 
+## Examples
+
+### Example 1
+
+Not yet written.
+
+```powershell
+Configuration Example
+{
+    param
+    (
+        [Parameter()]
+        $vhdPath = 'C:\temp\disk.vhdx',
+
+        [Parameter()]
+        $relativeDestinationPath = 'Temp',
+
+        [Parameter()]
+        [ValidateSet ('Archive', 'Hidden', 'ReadOnly', 'System' )]
+        $attribute = 'Archive'
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    VhdFile Change-Attribute
+    {
+        VhdPath       = $vhdPath
+        FileDirectory = DSC_FileDirectory
+        {
+            DestinationPath = $relativeDestinationPath
+            Attributes      = $attribute
+        }
+    }
+}
+```
+
+### Example 2
+
+Not yet written.
+
+```powershell
+Configuration Example
+{
+    param
+    (
+        [Parameter()]
+        $vhdPath = 'C:\temp\disk.vhdx',
+
+        [Parameter()]
+        $itemToCopy = 'C:\Temp',
+
+        [Parameter()]
+        $relativeDestinationPath = 'Temp'
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    VhdFile FileCopy
+    {
+        VhdPath       = $vhdPath
+        FileDirectory = DSC_FileDirectory
+        {
+            SourcePath      = $itemToCopy
+            DestinationPath = $relativeDestinationPath
+        }
+    }
+}
+```
+
+### Example 3
+
+Not yet written.
+
+```powershell
+Configuration Example
+{
+    param
+    (
+        [Parameter()]
+        $vhdPath = 'C:\temp\disk.vhdx',
+
+        [Parameter()]
+        $relativeDestinationPath = 'Temp',
+
+        [Parameter()]
+        $Ensure = 'Absent'
+    )
+
+    Import-DscResource -ModuleName 'HyperVDsc'
+
+    VhdFile RemoveFile
+    {
+        VhdPath       = $vhdPath
+        FileDirectory = DSC_FileDirectory
+        {
+            DestinationPath = $relativeDestinationPath
+            Ensure          = $Ensure
+        }
+    }
+}
+```
 
