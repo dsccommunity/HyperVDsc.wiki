@@ -1,5 +1,3 @@
-# VMHost
-
 ## Parameters
 
 | Parameter | Attribute | DataType | Description | Allowed Values |
@@ -18,9 +16,9 @@
 | **UseAnyNetworkForMigration** | Write | Boolean | Specifies how networks are selected for incoming live migration traffic. If set to `$true`, any available network on the host can be used for this traffic. If set to `$false`, incoming live migration traffic is transmitted only on the networks specified in the MigrationNetworks property of the host. | |
 | **VirtualHardDiskPath** | Write | String | Specifies the default folder to store virtual hard disks on the Hyper-V host. | |
 | **VirtualMachineMigrationAuthenticationType** | Write | String | Specifies the type of authentication to be used for live migrations. The acceptable values for this parameter are 'Kerberos' and 'CredSSP'. | `CredSSP`, `Kerberos` |
+| **VirtualMachineMigrationEnabled** | Write | Boolean | Indicates whether Live Migration should be enabled or disabled on the Hyper-V host. | |
 | **VirtualMachineMigrationPerformanceOption** | Write | String | Specifies the performance option to use for live migration. The acceptable values for this parameter are 'TCPIP', 'Compression' and 'SMB'. | `TCPIP`, `Compression`, `SMB` |
 | **VirtualMachinePath** | Write | String | Specifies the default folder to store virtual machine configuration files on the Hyper-V host. | |
-| **VirtualMachineMigrationEnabled** | Write | Boolean | Indicates whether Live Migration should be enabled or disabled on the Hyper-V host. | |
 
 ## Description
 
@@ -59,4 +57,6 @@ Configuration Example
     }
 }
 ```
+
+
 

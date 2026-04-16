@@ -1,5 +1,3 @@
-# VMNetworkAdapter
-
 ## Parameters
 
 | Parameter | Attribute | DataType | Description | Allowed Values |
@@ -8,22 +6,23 @@
 | **Name** | Required | String | Name of the network adapter as it appears either in the management OS or attached to a VM. | |
 | **SwitchName** | Required | String | Virtual Switch name to connect to. | |
 | **VMName** | Required | String | Name of the VM to attach to. If you want to attach new VM Network adapter to the management OS, set this property to 'ManagementOS'. | |
-| **MacAddress** | Write | String | Use this to specify a Static MAC Address. If this parameter is not specified, dynamic MAC Address will be set. | |
-| **NetworkSetting** | Write | NetworkSettings | Network Settings of the network adapter. If this parameter is not supplied, DHCP will be used. | |
-| **VlanId** | Write | String | Use this to specify a Vlan id on the Network Adapter. | |
 | **Ensure** | Write | String | Ensures that the VM Network Adapter is Present or Absent. The default value is `Present`. | `Present`, `Absent` |
+| **MacAddress** | Write | String | Use this to specify a Static MAC Address. If this parameter is not specified, dynamic MAC Address will be set. | |
+| **NetworkSetting** | Write | VMNetworkAdapterNetworkSettings | Network Settings of the network adapter. If this parameter is not supplied, DHCP will be used. | |
+| **VlanId** | Write | String | Use this to specify a Vlan id on the Network Adapter. | |
 | **DynamicMacAddress** | Read | Boolean | Returns `$true` if the network adapter uses a dynamic MAC address. | |
 
-### NetworkSettings
+### VMNetworkAdapterNetworkSettings
 
 #### Parameters
 
 | Parameter | Attribute | DataType | Description | Allowed Values |
 | --- | --- | --- | --- | --- |
-| **IpAddress** | Write | String | IpAddress to give the network adapter. Only used if not Dhcp. Required if not Dhcp. | |
-| **Subnet** | Write | String | Subnet to give the network adapter. Only used if not Dhcp. Required if not Dhcp. | |
-| **DefaultGateway** | Write | String | DefaultGateway to give the network adapter. Only used if not Dhcp. | |
-| **DnsServer** | Write | String | DNS server to give the network adapter. Only used if not Dhcp. | |
+| **DefaultGateway** | Write | String | Default IP gateway configured on the network adapter within the guest operating system. | |
+| **DHCPEnabled** | Write | Boolean | Specifies whether DHCP is enabled on the network adapter within the guest operating system. | |
+| **DnsServer** | Write | StringArray[] | One or more DNS servers configured on the network adapter within the guest operating system. | |
+| **IPAddress** | Write | String | IPAddress configured on the network adapter within the guest operating system. | |
+| **Subnet** | Write | String | Subnet configured on the network adapter within the guest operating system. | |
 
 ## Description
 
@@ -168,12 +167,12 @@ Configuration Example
         SwitchName = 'SETSwitch'
         MacAddress = '001523be0c00'
         VMName = 'MyVM01'
-        NetworkSetting = NetworkSettings
+        NetworkSetting = VMNetworkAdapterNetworkSettings
         {
             IpAddress = '192.168.0.100'
             Subnet = '255.255.255.255'
             DefaultGateway = '192.168.0.1'
-            DnsServer = '192.168.0.1'
+            DnsServer = @( '192.168.0.1', '192.168.0.2' )
         }
     }
 }
@@ -200,4 +199,6 @@ Configuration Example
     }
 }
 ```
+
+
 

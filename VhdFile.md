@@ -1,5 +1,3 @@
-# VhdFile
-
 ## Parameters
 
 | Parameter | Attribute | DataType | Description | Allowed Values |
@@ -15,13 +13,13 @@
 | Parameter | Attribute | DataType | Description | Allowed Values |
 | --- | --- | --- | --- | --- |
 | **DestinationPath** | Required | String | Indicates the location where you want to ensure the state for a file or directory. | |
-| **SourcePath** | Write | String | Indicates the path from which to copy the file or folder resource. | |
-| **Ensure** | Write | String | Indicates if the file or directory exists. Set this property to `Absent` to ensure that the file or directory does not exist. Set it to `Present` to ensure that the file or directory does exist. | `Present`, `Absent` |
-| **Type** | Write | String | Indicates if the resource being configured is a directory or a file. Set this property to `Directory` to indicate that the resource is a directory. Set it to `File` to indicate that the resource is a file. | `File`, `Directory` |
-| **Recurse** | Write | Boolean | Indicates if subdirectories are included. Set this property to `$true` to indicate that you want subdirectories to be included. | |
-| **Force** | Write | Boolean | Certain file operations (such as overwriting a file or deleting a directory that is not empty) will result in an error. Using the Force property overrides such errors. | |
-| **Content** | Write | String | Specifies the contents of a file, such as a particular string. | |
 | **Attributes** | Write | StringArray[] | Specifies the desired state of the attributes for the targeted file or directory. | `ReadOnly`, `Hidden`, `System`, `Archive` |
+| **Content** | Write | String | Specifies the contents of a file, such as a particular string. | |
+| **Ensure** | Write | String | Indicates if the file or directory exists. Set this property to `Absent` to ensure that the file or directory does not exist. Set it to `Present` to ensure that the file or directory does exist. | `Present`, `Absent` |
+| **Force** | Write | Boolean | Certain file operations (such as overwriting a file or deleting a directory that is not empty) will result in an error. Using the Force property overrides such errors. | |
+| **Recurse** | Write | Boolean | Indicates if subdirectories are included. Set this property to `$true` to indicate that you want subdirectories to be included. | |
+| **SourcePath** | Write | String | Indicates the path from which to copy the file or folder resource. | |
+| **Type** | Write | String | Indicates if the resource being configured is a directory or a file. Set this property to `Directory` to indicate that the resource is a directory. Set it to `File` to indicate that the resource is a file. | `File`, `Directory` |
 
 ## Description
 
@@ -140,4 +138,6 @@ Configuration Example
     }
 }
 ```
+
+
 
